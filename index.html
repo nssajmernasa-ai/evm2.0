@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EVM System</title>
+
+<style>
+body { font-family: Arial; background:#0f172a; color:white; text-align:center; }
+.container { max-width:420px; margin:auto; margin-top:40px; }
+.card { background:#1e293b; padding:20px; border-radius:12px; margin-bottom:20px; }
+input, button { padding:10px; margin:5px; width:100%; border-radius:8px; border:none; }
+button { background:#2563eb; color:white; cursor:pointer; }
+.hidden { display:none; }
+.admin { background:#7c3aed; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- LOGIN -->
+<div class="card" id="loginBox">
+<h2>EVM Login</h2>
+<input id="userId" placeholder="Enter ID">
+<button onclick="login()">Enter</button>
+</div>
+
+<!-- VOTING -->
+<div class="card hidden" id="voteBox">
+<h2>Vote</h2>
+<button onclick="vote('Candidate A')">Candidate A</button>
+<button onclick="vote('Candidate B')">Candidate B</button>
+<button onclick="logout()">Logout</button>
+</div>
+
+<!-- ADMIN -->
+<div class="card hidden admin" id="adminBox">
+<h2>Admin Panel</h2>
+<button onclick="showResults()">Show Results</button>
+<button onclick="resetVotes()">Reset Votes</button>
+<div id="results"></div>
+</div>
+
+</div>
+
+<script>
+
+// 🔐 ADMIN PASSWORD
+const ADMIN_PASSWORD = "1234"; // change this
+
+// DATA
+let validIDs = ["STU1","STU2","STU3","ADMIN"];
+let votes = JSON.parse(localStorage.getItem("votes")) || {};
+let used = JSON.parse(localStorage.getItem("used")) || {};
+
+let currentUser = "";
+
+// LOGIN
+function login(){
+  let id = document.getElementById("userId").value.trim().toUpperCase();
+
+  if(!validIDs.includes(id)){
+    alert("Invalid ID");
+    return;
+  }
+
+  // ADMIN PASSWORD CHECK
+  if(id === "ADMIN"){
+    let pass = prompt("Enter Admin Password:");
+    if(pass !== ADMIN_PASSWORD){
+      alert("Wrong Password!");
+      return;
+    }
+  }
+
+  currentUser = id;
+
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("voteBox").classList.remove("hidden");
+
+  if(id === "ADMIN"){
+    document.getElementById("adminBox").classList.remove("hidden");
+  }
+}
+
+// LOGOUT
+function logout(){
+  currentUser = "";
+  document.getElementById("loginBox").classList.remove("hidden");
+  document.getElementById("voteBox").classList.add("hidden");
+  document.getElementById("adminBox").classList.add("hidden");
+}
+
+// VOTE
+function vote(candidate){
+  if(used[currentUser]){
+    alert("You already voted!");
+    return;
+  }
+
+  votes[candidate] = (votes[candidate] || 0) + 1;
+  used[currentUser] = true;
+
+  localStorage.setItem("votes", JSON.stringify(votes));
+  localStorage.setItem("used", JSON.stringify(used));
+
+  alert("Vote Submitted!");
+}
+
+// RESULTS
+function showResults(){
+  let html = "";
+  for(let c in votes){
+    html += `<p>${c}: ${votes[c]}</p>`;
+  }
+  document.getElementById("results").innerHTML = html;
+}
+
+// RESET
+function resetVotes(){
+  if(confirm("Reset all votes?")){
+    votes = {};
+    used = {};
+    localStorage.clear();
+    document.getElementById("results").innerHTML = "";
+    alert("All votes reset!");
+  }
+}
+
+</script>
+
+</body>
+</html>
